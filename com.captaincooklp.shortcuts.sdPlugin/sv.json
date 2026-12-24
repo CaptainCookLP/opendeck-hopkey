@@ -1,0 +1,8 @@
+{
+  "Name": "HopKey",
+  "Description": "Öppnar webbplatser, applänkar, filer och mappar med en knapp, med favicon, ikon från selfh.st eller emoji.",
+  "com.captaincooklp.shortcuts.shortcut": {
+    "Name": "Genväg",
+    "Tooltip": "Öppnar en webbplats, applänk, fil eller mapp. Ikonen kommer från sidan, från selfh.st eller är en emoji."
+  }
+}

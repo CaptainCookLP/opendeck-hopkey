@@ -1,0 +1,8 @@
+{
+  "Name": "HopKey",
+  "Description": "Abre sites, links de aplicativos, arquivos e pastas com uma tecla, com favicon, ícone do selfh.st ou emoji.",
+  "com.captaincooklp.shortcuts.shortcut": {
+    "Name": "Atalho",
+    "Tooltip": "Abre um site, link de aplicativo, arquivo ou pasta. O ícone vem da página, do selfh.st ou é um emoji."
+  }
+}

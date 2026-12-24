@@ -1,0 +1,8 @@
+{
+  "Name": "HopKey",
+  "Description": "Öffnet Webseiten, App-Links, Dateien und Ordner per Taste, mit Favicon, selfh.st-Symbol oder Emoji.",
+  "com.captaincooklp.shortcuts.shortcut": {
+    "Name": "Shortcut",
+    "Tooltip": "Öffnet eine Webseite, einen App-Link, eine Datei oder einen Ordner. Das Symbol kommt von der Seite, von selfh.st oder ist ein Emoji."
+  }
+}

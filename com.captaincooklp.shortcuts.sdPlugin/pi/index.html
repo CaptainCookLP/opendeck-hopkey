@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HopKey</title>
+<style>
+  /* Gemeinsamer Stil der Einstellungen, in allen Plugins gleich */
+  body { font: 13px system-ui, sans-serif; background: #2d2d2d; color: #c3cad6; margin: 0; }
+  section { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  section:not([hidden]) ~ section { border-top: 1px solid #4a4d55; }
+  h2 { margin: 0; font-size: 13px; font-weight: 700; color: #f2f4f7; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  input:not([type=checkbox], [type=color]), select, button { width: 100%; min-height: 34px; box-sizing: border-box; padding: 6px 10px; border: 1px solid #667085; border-radius: 6px; background: #1f2127; color: #f2f4f7; font: inherit; }
+  button { background: #175cd3; border-color: #175cd3; color: #fff; font-weight: 600; cursor: pointer; }
+  button:hover { background: #1f6be8; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid #84adff; outline-offset: 1px; }
+  a { color: #84adff; }
+  .check { display: flex; align-items: center; gap: 8px; }
+  .check input { width: 16px; height: 16px; margin: 0; accent-color: #84adff; }
+  .range { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+  .range input[type=color] { width: 36px; height: 28px; padding: 2px; box-sizing: border-box; background: #1f2127; border: 1px solid #667085; border-radius: 6px; }
+  .range input[type=number] { width: 64px; }
+  .range span { min-width: 52px; }
+  .hint, .status { font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+  .hint { color: #a9b1bf; }
+  .status { display: flex; align-items: baseline; gap: 8px; }
+  .status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #98a2b3; }
+  .status.ok::before { background: #32d583; }
+  .status.fail::before { background: #f97066; }
+  .status:empty { display: none; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  ul:empty { display: none; }
+  li { display: flex; justify-content: space-between; gap: 8px; }
+  li .name { overflow-wrap: anywhere; }
+  li b { white-space: nowrap; color: #f2f4f7; }
+  li.none, li.none b { color: #a9b1bf; font-weight: 400; }
+  [hidden] { display: none !important; }
+  /* Nur in diesem Plugin: Vorschau und Auswahl der Symbole */
+  .preview { display: flex; align-items: center; gap: 12px; }
+  .preview img { flex: none; width: 48px; height: 48px; padding: 6px; border-radius: 6px; background: #14161b; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); grid-auto-rows: 48px; gap: 6px; max-height: 214px; overflow-y: auto; padding: 2px; }
+  .grid:empty { display: none; }
+  .grid button { min-height: 0; padding: 7px; border: 1px solid transparent; background: #596070; }
+  .grid button:hover { background: #6b7385; }
+  .grid button[aria-pressed=true] { border-color: #84adff; box-shadow: 0 0 0 1px #84adff; }
+  .grid img { display: block; width: 100%; height: 100%; object-fit: contain; font-size: 9px; overflow: hidden; }
+</style>
+</head>
+<body>
+  <section>
+    <h2 data-i18n="target"></h2>
+    <div class="field">
+      <label for="url" data-i18n="address"></label>
+      <input type="text" id="url" placeholder="https://github.com" spellcheck="false" autocapitalize="off">
+      <div class="hint" data-i18n="address_hint"></div>
+    </div>
+    <div class="field">
+      <label for="name" data-i18n="name"></label>
+      <input type="text" id="name" spellcheck="false">
+    </div>
+    <label class="check"><input type="checkbox" id="showName"> <span data-i18n="show_name"></span></label>
+  </section>
+  <section>
+    <h2 data-i18n="icon"></h2>
+    <div class="field">
+      <label for="icon" data-i18n="source"></label>
+      <select id="icon">
+        <option value="favicon" data-i18n="favicon"></option>
+        <option value="library" data-i18n="library"></option>
+        <option value="emoji" data-i18n="emoji"></option>
+      </select>
+    </div>
+    <div class="preview">
+      <img id="image" alt="" hidden>
+      <div id="status" class="status" role="status"></div>
+    </div>
+    <button id="reload" data-i18n="reload"></button>
+    <div id="search-field" class="field">
+      <label for="query" data-i18n="search"></label>
+      <input type="search" id="query" spellcheck="false" autocomplete="off">
+    </div>
+    <div id="results" class="grid"></div>
+    <div id="search-status" class="status" role="status"></div>
+    <div id="credit" class="hint"></div>
+  </section>
+
+<script>
+// Sprachen wie in OpenDeck (translations/): en, de, ko, pt_BR, sv, uk. Fallback: en.
+const I18N = {
+  en: {
+    target: 'Target',
+    address: 'Address',
+    address_hint: 'A website, an app link such as steam://…, or the path to a file or folder.',
+    name: 'Name (empty = automatic)',
+    show_name: 'Show name',
+    icon: 'Icon',
+    source: 'Source',
+    favicon: 'Favicon of the website',
+    library: 'Library (selfh.st)',
+    emoji: 'Emoji',
+    reload: 'Reload favicon',
+    search: 'Search',
+    loading: 'Loading icon…',
+    ready: 'Icon loaded',
+    unreachable: 'Page not reachable',
+    not_found: 'No favicon found. Choose an icon from the library or an emoji instead.',
+    no_favicon: 'Only websites have a favicon.',
+    choose: 'Choose an icon',
+    icon_unreachable: 'Icon could not be loaded',
+    searching: 'Searching…',
+    nothing: 'Nothing found',
+    offline: 'The list could not be loaded. Check your internet connection.',
+    light: 'light',
+    dark: 'dark',
+    credit_library: 'Icons: selfh.st/icons, CC BY 4.0',
+    credit_emoji: 'Emojis: Twemoji, CC BY 4.0',
+  },
+  de: {
+    target: 'Ziel',
+    address: 'Adresse',
+    address_hint: 'Eine Webseite, ein App-Link wie steam://… oder der Pfad zu einer Datei oder einem Ordner.',
+    name: 'Name (leer = automatisch)',
+    show_name: 'Name anzeigen',
+    icon: 'Symbol',
+    source: 'Quelle',
+    favicon: 'Favicon der Webseite',
+    library: 'Bibliothek (selfh.st)',
+    emoji: 'Emoji',
+    reload: 'Favicon neu laden',
+    search: 'Suchen',
+    loading: 'Symbol wird geladen…',
+    ready: 'Symbol geladen',
+    unreachable: 'Seite nicht erreichbar',
+    not_found: 'Kein Favicon gefunden. Nimm stattdessen ein Symbol aus der Bibliothek oder ein Emoji.',
+    no_favicon: 'Nur Webseiten haben ein Favicon.',
+    choose: 'Wähle ein Symbol aus',
+    icon_unreachable: 'Symbol konnte nicht geladen werden',
+    searching: 'Suche läuft…',
+    nothing: 'Nichts gefunden',
+    offline: 'Die Liste konnte nicht geladen werden. Prüf deine Internetverbindung.',
+    light: 'hell',
+    dark: 'dunkel',
+    credit_library: 'Symbole: selfh.st/icons, CC BY 4.0',
+    credit_emoji: 'Emojis: Twemoji, CC BY 4.0',
+  },
+  ko: {
+    target: '대상',
+    address: '주소',
+    address_hint: '웹사이트, steam://… 같은 앱 링크 또는 파일이나 폴더의 경로입니다.',
+    name: '이름 (비워 두면 자동)',
+    show_name: '이름 표시',
+    icon: '아이콘',
+    source: '출처',
+    favicon: '웹사이트 파비콘',
+    library: '라이브러리 (selfh.st)',
+    emoji: '이모지',
+    reload: '파비콘 다시 불러오기',
+    search: '검색',
+    loading: '아이콘을 불러오는 중…',
+    ready: '아이콘을 불러왔습니다',
+    unreachable: '페이지에 연결할 수 없습니다',
+    not_found: '파비콘을 찾을 수 없습니다. 라이브러리 아이콘이나 이모지를 선택하세요.',
+    no_favicon: '파비콘은 웹사이트에만 있습니다.',
+    choose: '아이콘을 선택하세요',
+    icon_unreachable: '아이콘을 불러올 수 없습니다',
+    searching: '검색 중…',
+    nothing: '검색 결과가 없습니다',
+    offline: '목록을 불러올 수 없습니다. 인터넷 연결을 확인하세요.',
+    light: '밝은색',
+    dark: '어두운색',
+    credit_library: '아이콘: selfh.st/icons, CC BY 4.0',
+    credit_emoji: '이모지: Twemoji, CC BY 4.0',
+  },
+  pt_BR: {
+    target: 'Destino',
+    address: 'Endereço',
+    address_hint: 'Um site, um link de aplicativo como steam://… ou o caminho de um arquivo ou pasta.',
+    name: 'Nome (vazio = automático)',
+    show_name: 'Mostrar nome',
+    icon: 'Ícone',
+    source: 'Origem',
+    favicon: 'Favicon do site',
+    library: 'Biblioteca (selfh.st)',
+    emoji: 'Emoji',
+    reload: 'Recarregar favicon',
+    search: 'Pesquisar',
+    loading: 'Carregando ícone…',
+    ready: 'Ícone carregado',
+    unreachable: 'Página inacessível',
+    not_found: 'Nenhum favicon encontrado. Escolha um ícone da biblioteca ou um emoji.',
+    no_favicon: 'Somente sites têm favicon.',
+    choose: 'Escolha um ícone',
+    icon_unreachable: 'Não foi possível carregar o ícone',
+    searching: 'Pesquisando…',
+    nothing: 'Nada encontrado',
+    offline: 'Não foi possível carregar a lista. Verifique sua conexão com a internet.',
+    light: 'claro',
+    dark: 'escuro',
+    credit_library: 'Ícones: selfh.st/icons, CC BY 4.0',
+    credit_emoji: 'Emojis: Twemoji, CC BY 4.0',
+  },
+  sv: {
+    target: 'Mål',
+    address: 'Adress',
+    address_hint: 'En webbplats, en applänk som steam://… eller sökvägen till en fil eller mapp.',
+    name: 'Namn (tomt = automatiskt)',
+    show_name: 'Visa namn',
+    icon: 'Ikon',
+    source: 'Källa',
+    favicon: 'Webbplatsens favicon',
+    library: 'Bibliotek (selfh.st)',
+    emoji: 'Emoji',
+    reload: 'Ladda om favicon',
+    search: 'Sök',
+    loading: 'Laddar ikon…',
+    ready: 'Ikonen har laddats',
+    unreachable: 'Sidan kan inte nås',
+    not_found: 'Ingen favicon hittades. Välj en ikon från biblioteket eller en emoji.',
+    no_favicon: 'Bara webbplatser har en favicon.',
+    choose: 'Välj en ikon',
+    icon_unreachable: 'Ikonen kunde inte laddas',
+    searching: 'Söker…',
+    nothing: 'Inget hittades',
+    offline: 'Listan kunde inte laddas. Kontrollera internetanslutningen.',
+    light: 'ljus',
+    dark: 'mörk',
+    credit_library: 'Ikoner: selfh.st/icons, CC BY 4.0',
+    credit_emoji: 'Emojier: Twemoji, CC BY 4.0',
+  },
+  uk: {
+    target: 'Ціль',
+    address: 'Адреса',
+    address_hint: 'Вебсайт, посилання застосунку на кшталт steam://… або шлях до файлу чи папки.',
+    name: 'Назва (порожньо = автоматично)',
+    show_name: 'Показувати назву',
+    icon: 'Значок',
+    source: 'Джерело',
+    favicon: 'Значок вебсайту',
+    library: 'Бібліотека (selfh.st)',
+    emoji: 'Емодзі',
+    reload: 'Перезавантажити значок',
+    search: 'Пошук',
+    loading: 'Завантаження значка…',
+    ready: 'Значок завантажено',
+    unreachable: 'Сторінка недоступна',
+    not_found: 'Значок не знайдено. Виберіть значок із бібліотеки або емодзі.',
+    no_favicon: 'Значок є лише у вебсайтів.',
+    choose: 'Виберіть значок',
+    icon_unreachable: 'Не вдалося завантажити значок',
+    searching: 'Пошук…',
+    nothing: 'Нічого не знайдено',
+    offline: 'Не вдалося завантажити список. Перевірте з’єднання з інтернетом.',
+    light: 'світлий',
+    dark: 'темний',
+    credit_library: 'Значки: selfh.st/icons, CC BY 4.0',
+    credit_emoji: 'Емодзі: Twemoji, CC BY 4.0',
+  },
+};
+
+const DEFAULTS = { url: '', name: '', showName: true, icon: 'favicon', library: '', emoji: '' };
+const FIELDS = ['url', 'name', 'showName', 'icon'];
+// Pause beim Tippen, nach der gesucht wird
+const TYPING = 250;
+
+function pickLang(code) {
+  const base = String(code || '').toLowerCase().replace('-', '_').split('_')[0];
+  return { de: 'de', ko: 'ko', pt: 'pt_BR', sv: 'sv', uk: 'uk' }[base] || 'en';
+}
+let T = I18N.en;
+const $ = id => document.getElementById(id);
+const tr = (k, vars = {}) => (T[k] || k).replace(/\{(\w+)\}/g, (_, n) => vars[n] ?? '');
+
+function applyLang(code) {
+  const l = pickLang(code);
+  T = I18N[l];
+  document.documentElement.lang = l.replace('_', '-');
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = tr(e.dataset.i18n); });
+}
+
+let ws, ctx, action, settings = { ...DEFAULTS };
+let search = 0, timer; // Nummer der letzten Suche; aeltere Antworten werden ignoriert
+
+function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+  ctx = inUUID;
+  let lang = navigator.language;
+  try { lang = JSON.parse(info).application.language || lang; } catch (e) {}
+  const ai = JSON.parse(actionInfo);
+  action = ai.action;
+  settings = { ...DEFAULTS, ...ai.payload.settings };
+  applyLang(lang);
+  for (const field of FIELDS) {
+    const e = $(field);
+    if (e.type === 'checkbox') e.checked = settings[field];
+    else e.value = settings[field];
+    e.addEventListener('change', () => {
+      settings[field] = e.type === 'checkbox' ? e.checked : e.value.trim();
+      save();
+      if (field === 'icon') $('query').value = '';
+      if (field !== 'showName') find();
+    });
+  }
+  ws = new WebSocket('ws://127.0.0.1:' + port);
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ event: registerEvent, uuid: ctx }));
+    ask('info');
+    find();
+  };
+  ws.onmessage = e => handle(JSON.parse(e.data));
+  update();
+}
+
+function ask(cmd, more) {
+  ws.send(JSON.stringify({ event: 'sendToPlugin', action, context: ctx, payload: { ...settings, ...more, cmd } }));
+}
+
+function save() {
+  ws.send(JSON.stringify({ event: 'setSettings', context: ctx, payload: settings }));
+  update();
+  ask('info');
+}
+
+// Nur zeigen, was bei der aktuellen Auswahl etwas bewirkt
+function update() {
+  const favicon = settings.icon === 'favicon';
+  $('reload').hidden = !favicon;
+  $('search-field').hidden = $('results').hidden = $('search-status').hidden = $('credit').hidden = favicon;
+  if (!favicon) $('credit').textContent = tr('credit_' + settings.icon);
+}
+
+function status(element, text, ok) {
+  element.textContent = text;
+  element.className = 'status' + (ok === undefined ? '' : ok ? ' ok' : ' fail');
+}
+
+function find() {
+  clearTimeout(timer);
+  $('results').replaceChildren();
+  if (settings.icon === 'favicon') return;
+  status($('search-status'), tr('searching'));
+  ask('search', { search: ++search, query: $('query').value });
+}
+
+function showResults(p) {
+  if (p.search !== search || settings.icon === 'favicon') return;
+  const list = p.results || [];
+  status($('search-status'), p.error ? tr('offline') : list.length ? '' : tr('nothing'), p.error ? false : undefined);
+  const kind = settings.icon;
+  $('results').replaceChildren(...list.map(r => {
+    const b = document.createElement('button');
+    const img = document.createElement('img');
+    const name = r.variant ? r.name + ' (' + tr(r.variant) + ')' : r.name;
+    img.loading = 'lazy';
+    img.src = r.preview;
+    img.alt = b.title = name;
+    b.setAttribute('aria-pressed', r.id === settings[kind]);
+    b.append(img);
+    b.addEventListener('click', () => {
+      for (const other of $('results').children) other.setAttribute('aria-pressed', other === b);
+      settings[kind] = r.id;
+      save();
+    });
+    return b;
+  }));
+  $('results').scrollTop = 0;
+}
+
+function showIcon(p) {
+  $('image').hidden = !p.image;
+  if (p.image) $('image').src = p.image;
+  const favicon = settings.icon === 'favicon';
+  const text = {
+    none: favicon ? (settings.url ? tr('no_favicon') : '') : tr('choose'),
+    loading: tr('loading'),
+    ready: tr('ready'),
+    unreachable: tr(favicon ? 'unreachable' : 'icon_unreachable'),
+    not_found: tr(favicon ? 'not_found' : 'icon_unreachable'),
+  }[p.state];
+  status($('status'), text, { ready: true, unreachable: false, not_found: false }[p.state]);
+  $('reload').disabled = p.state === 'none' || p.state === 'loading';
+}
+
+function handle(m) {
+  if (m.event !== 'sendToPropertyInspector') return;
+  if (m.payload.state) showIcon(m.payload);
+  else if (m.payload.search) showResults(m.payload);
+}
+$('reload').addEventListener('click', () => ask('refresh'));
+$('query').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(find, TYPING); });
+applyLang(navigator.language);
+</script>
+</body>
+</html>
