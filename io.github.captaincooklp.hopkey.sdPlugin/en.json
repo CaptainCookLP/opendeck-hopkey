@@ -1,7 +1,7 @@
 {
   "Name": "HopKey",
   "Description": "Open websites, app links, files and folders with one key, with favicon, selfh.st icon or emoji.",
-  "com.captaincooklp.shortcuts.shortcut": {
+  "io.github.captaincooklp.hopkey.shortcut": {
     "Name": "Shortcut",
     "Tooltip": "Opens a website, app link, file or folder. The icon comes from the page, from selfh.st or is an emoji."
   }

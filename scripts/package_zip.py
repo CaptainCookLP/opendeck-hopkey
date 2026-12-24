@@ -1,4 +1,4 @@
-"""Packt com.captaincooklp.shortcuts.sdPlugin in ein ZIP.
+"""Packt io.github.captaincooklp.hopkey.sdPlugin in ein ZIP.
 
 Ersetzt Compress-Archive: Windows PowerShell schreibt Backslashes in die
 Pfade und keine Unix-Rechte, dann lässt sich das ZIP unter Linux nicht
@@ -11,7 +11,7 @@ import sys
 import zipfile
 
 root = pathlib.Path(__file__).resolve().parent.parent
-plugin = root / "com.captaincooklp.shortcuts.sdPlugin"
+plugin = root / "io.github.captaincooklp.hopkey.sdPlugin"
 EXECUTABLES = {"shortcuts", "shortcuts.exe"}
 
 

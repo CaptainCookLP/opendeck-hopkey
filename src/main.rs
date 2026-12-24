@@ -20,7 +20,7 @@ use std::time::{Duration, Instant};
 use tungstenite::{stream::MaybeTlsStream, Message, WebSocket};
 use web::Failure;
 
-const ACTION: &str = "com.captaincooklp.shortcuts.shortcut";
+const ACTION: &str = "io.github.captaincooklp.hopkey.shortcut";
 
 /// Ohne Verbindung wird das Symbol erneut versucht, in immer groesseren Abstaenden.
 const RETRY_FIRST: Duration = Duration::from_secs(20);

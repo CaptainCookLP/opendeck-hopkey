@@ -1,7 +1,7 @@
-"com.captaincooklp.shortcuts": {
+"io.github.captaincooklp.hopkey": {
   "name": "HopKey",
   "author": "CaptainCookLP",
-  "repository": "https://github.com/CaptainCookLP/opendeck",
+  "repository": "https://github.com/CaptainCookLP/opendeck-hopkey",
   "description": "Open websites, app links, files and folders, with favicon, selfh.st icon or emoji (Windows, Linux)",
   "flags": { "ai_assisted": true }
 }

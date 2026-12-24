@@ -313,7 +313,7 @@ fn cache_file(source: &Source) -> Option<PathBuf> {
         Source::Library(id) => format!("selfhst-{id}"),
         Source::Emoji(id) => format!("emoji-{id}"),
     };
-    let dir = dir.join("com.captaincooklp.shortcuts");
+    let dir = dir.join("io.github.captaincooklp.hopkey");
     Some(dir.join(name + ".png"))
 }
 

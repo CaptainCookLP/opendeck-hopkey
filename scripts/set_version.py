@@ -13,7 +13,7 @@ s, n = re.subn(r'(?m)^(version\s*=\s*)"[^"]+"', rf'\g<1>"{v}"', s, count=1)
 assert n == 1, "version in Cargo.toml nicht gefunden"
 cargo.write_text(s, encoding="utf-8")
 
-man = root / "com.captaincooklp.shortcuts.sdPlugin" / "manifest.json"
+man = root / "io.github.captaincooklp.hopkey.sdPlugin" / "manifest.json"
 s = man.read_text(encoding="utf-8")
 s, n = re.subn(r'("Version"\s*:\s*)"[^"]+"', rf'\g<1>"{v}.0"', s, count=1)
 assert n == 1, "Version in manifest.json nicht gefunden"

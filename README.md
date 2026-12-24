@@ -1,5 +1,7 @@
 # HopKey
 
+*The plugin has a new ID since v0.2.0, so OpenDeck treats it as a new plugin: add its actions to your keys again, then remove the old version.*
+
 OpenDeck plugin for Windows and Linux: a key opens a website, an app link, a file or a folder. The icon is the favicon of the page, comes from the [selfh.st](https://selfh.st/icons/) library or is an emoji.
 
 ![HopKey: keys and settings](docs/vorschau.png)
@@ -23,7 +25,7 @@ Not every page has a usable favicon. Pages that only show it after signing in, b
 ## Network and storage
 - For a favicon, the plugin requests the page itself, without your browser's cookies. No other service is involved.
 - The library and emojis come from the public CDN [jsDelivr](https://www.jsdelivr.com/), only when you search or use them.
-- Icons are stored in `%LOCALAPPDATA%\com.captaincooklp.shortcuts` (Windows) or `~/.cache/com.captaincooklp.shortcuts` (Linux), so they also appear without a connection. You can delete the folder at any time.
+- Icons are stored in `%LOCALAPPDATA%\io.github.captaincooklp.hopkey` (Windows) or `~/.cache/io.github.captaincooklp.hopkey` (Linux), so they also appear without a connection. You can delete the folder at any time.
 
 ## Languages
 The same as OpenDeck itself: English, German, Korean, Portuguese (Brazil), Swedish, Ukrainian (fallback: English).

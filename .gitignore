@@ -1,4 +1,4 @@
 /target
 *.zip
-com.captaincooklp.shortcuts.sdPlugin/shortcuts.exe
-com.captaincooklp.shortcuts.sdPlugin/shortcuts
+io.github.captaincooklp.hopkey.sdPlugin/shortcuts.exe
+io.github.captaincooklp.hopkey.sdPlugin/shortcuts

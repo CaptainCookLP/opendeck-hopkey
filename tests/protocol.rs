@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use tungstenite::{accept, Message, WebSocket};
 
-const ACTION: &str = "com.captaincooklp.shortcuts.shortcut";
+const ACTION: &str = "io.github.captaincooklp.hopkey.shortcut";
 const RED: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><rect width="9" height="9" fill="#f00"/></svg>"##;
 
 /// Antwortet mit dem Text zum Pfad, sonst 404. Zaehlt die Anfragen.

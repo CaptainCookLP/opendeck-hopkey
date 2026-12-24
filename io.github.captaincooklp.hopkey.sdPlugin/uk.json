@@ -1,7 +1,7 @@
 {
   "Name": "HopKey",
   "Description": "Відкриває вебсайти, посилання застосунків, файли й папки однією кнопкою, зі значком сайту, selfh.st або емодзі.",
-  "com.captaincooklp.shortcuts.shortcut": {
+  "io.github.captaincooklp.hopkey.shortcut": {
     "Name": "Ярлик",
     "Tooltip": "Відкриває вебсайт, посилання застосунку, файл або папку. Значок береться зі сторінки, із selfh.st або це емодзі."
   }

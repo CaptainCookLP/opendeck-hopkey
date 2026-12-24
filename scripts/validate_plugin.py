@@ -3,7 +3,7 @@
 import json, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
-plugin = root / "com.captaincooklp.shortcuts.sdPlugin"
+plugin = root / "io.github.captaincooklp.hopkey.sdPlugin"
 m = json.loads((plugin / "manifest.json").read_text(encoding="utf-8"))
 errors = []
 

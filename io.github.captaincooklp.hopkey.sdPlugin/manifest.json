@@ -1,9 +1,9 @@
 {
   "Name": "HopKey",
-  "Version": "0.1.0.0",
+  "Version": "0.2.0.0",
   "Author": "CaptainCookLP",
   "Description": "Öffnet Webseiten, App-Links, Dateien und Ordner per Taste, mit Favicon, selfh.st-Symbol oder Emoji.",
-  "UUID": "com.captaincooklp.shortcuts",
+  "UUID": "io.github.captaincooklp.hopkey",
   "Icon": "icons/plugin",
   "Category": "HopKey",
   "CategoryIcon": "icons/plugin",
@@ -25,7 +25,7 @@
   ],
   "Actions": [
     {
-      "UUID": "com.captaincooklp.shortcuts.shortcut",
+      "UUID": "io.github.captaincooklp.hopkey.shortcut",
       "Name": "Shortcut",
       "Tooltip": "Öffnet eine Webseite, einen App-Link, eine Datei oder einen Ordner. Das Symbol kommt von der Seite, von selfh.st oder ist ein Emoji.",
       "Icon": "icons/action",
